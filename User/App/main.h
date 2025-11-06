@@ -7,28 +7,38 @@
 #define PEXT extern
 #endif
 
-#define DESCRIPTION         "Selector Valve"
-#define CONTROL             "232/485 AGS"
-#define SOFTWARE_VERSION    "r23"                /* 软件修改版次 */
-#define SOFT_REVISION       (uint16_t)0x0023     /* 软件修改版次 */
-#ifndef END_HOLE    /* v2.0.0C 开机1号通 */
-#define HOLE_INFO           ">First< Hole"
-#define SOFT_NAME           "v2.0.0C"
-#define SOFT_VER_NUM        (uint32_t)0x200C0000    /* C 开机1号通 */
-#else               /* v2.0.0D 开机末位通 */
-#define HOLE_INFO           ">Last< Hole"
-#define SOFT_NAME           "v2.0.0D"
-#define SOFT_VER_NUM        (uint32_t)0x200D0000    /* D 开机末位通 */
-#endif
+#include <stdio.h>
 
-#define BOARD_0     0x88
-#define BOARD_1     0x66
-#define SOFT_VER    (SOFT_VER_NUM + SOFT_REVISION)
-#ifndef LIMIT_TEMP_SPD
-#define SOFT_VER_C  SOFT_NAME##"-"##SOFTWARE_VERSION
-#else
-#define SOFT_VER_C  SOFT_NAME##"-"##SOFTWARE_VERSION##" "##LTS
-#endif
+#define DESCRIPTION "Aging Test 4 Motor"
+#define CONTROL "232/485 AGS"
+
+#define SOFT_NAME "Aging Test"
+
+/* Major-Minor-Revision */
+/* Major version */
+#define AT_VERSION_MAJOR 0 /**< Major version number (X.x.x) */
+/* Minor version */
+#define AT_VERSION_MINOR 0 /**< Minor version number (x.X.x) */
+/* Revise version */
+#define AT_VERSION_REVISION 1 /**< Patch version number (x.x.X) */
+/* Pre-Release version: alpha,beta,rc */
+#define AT_VERSION_PRERELEASE "alpha.1"
+
+/* Double expansion needed for stringification of macro values. */
+#define STR(s)          #s
+#define NUM2STR(s)      STR(s)
+
+#define AT_VERSION_STRING   NUM2STR(AT_VERSION_MAJOR)##"."##\
+                            NUM2STR(AT_VERSION_MINOR)##"."##\
+                            NUM2STR(AT_VERSION_REVISION)##"."##\
+                            AT_VERSION_PRERELEASE
+#define AT_VERSION_CHECK(major, minor, revise) ((major * 10000U) + (minor * 100U) + revise)
+
+#define AGING_TEST_VERSION      AT_VERSION_CHECK(AT_VERSION_MAJOR, AT_VERSION_MINOR, AT_VERSION_REVISION)
+
+#define BOARD_0 0x88
+#define BOARD_1 0x66
+
 //  v2.0.0r0        2024.07.24  修复半通道起始位错误 (TZY)
 //  v2.0.0r2        2024.08.09  保留半通道或1通道 (TZY)
 //  v2.0.0r3        2024.10.12  限制繁忙时命令响应 (TZY)
@@ -78,82 +88,80 @@
 //  v2.0.0CD-r22    2025.10.17  脉冲容忍度改为15%
 //  v2.0.0CD-r23    2025.10.17  脉冲容忍度改为10%
 
-
 //------------------------------------------------------------------------------------------------------------
-#define ADDR_BOARD_ID           0
-#define LEN_BOARD_ID            2
+#define ADDR_BOARD_ID 0
+#define LEN_BOARD_ID 2
 
-#define ADDR_MODULE_NUM         (ADDR_BOARD_ID+LEN_BOARD_ID)
-#define LEN_MODULE_NUM          1
+#define ADDR_MODULE_NUM (ADDR_BOARD_ID + LEN_BOARD_ID)
+#define LEN_MODULE_NUM 1
 
-#define ADDR_VALVE_FIX          (ADDR_MODULE_NUM+LEN_MODULE_NUM)
-#define LEN_VALVE_FIX           1
+#define ADDR_VALVE_FIX (ADDR_MODULE_NUM + LEN_MODULE_NUM)
+#define LEN_VALVE_FIX 1
 
-#define ADDR_DIR_FIX            (ADDR_VALVE_FIX+LEN_VALVE_FIX)
-#define LEN_DIR_FIX             1
+#define ADDR_DIR_FIX (ADDR_VALVE_FIX + LEN_VALVE_FIX)
+#define LEN_DIR_FIX 1
 
-#define ADDR_PORT_CNT           (ADDR_DIR_FIX+LEN_DIR_FIX)
-#define LEN_PORT_CNT            1
+#define ADDR_PORT_CNT (ADDR_DIR_FIX + LEN_DIR_FIX)
+#define LEN_PORT_CNT 1
 
-#define ADDR_INTVL              (ADDR_PORT_CNT+LEN_PORT_CNT)
-#define LEN_INTVL               1
+#define ADDR_INTVL (ADDR_PORT_CNT + LEN_PORT_CNT)
+#define LEN_INTVL 1
 
-#define ADDR_SPD                (ADDR_INTVL+LEN_INTVL)
-#define LEN_SPD                 1
+#define ADDR_SPD (ADDR_INTVL + LEN_INTVL)
+#define LEN_SPD 1
 
-#define ADDR_SN                 (ADDR_SPD+LEN_SPD)
-#define LEN_SN                  5
+#define ADDR_SN (ADDR_SPD + LEN_SPD)
+#define LEN_SN 5
 
-#define ADDR_PROTOCAL           (ADDR_SN+LEN_SN)
-#define LEN_PROTOCAL            1
+#define ADDR_PROTOCAL (ADDR_SN + LEN_SN)
+#define LEN_PROTOCAL 1
 
-#define ADDR_BAUD               (ADDR_PROTOCAL+LEN_PROTOCAL)
-#define LEN_BAUD                1
+#define ADDR_BAUD (ADDR_PROTOCAL + LEN_PROTOCAL)
+#define LEN_BAUD 1
 
-#define ADDR_RDP               	(ADDR_BAUD+LEN_BAUD)
-#define LEN_RDP                	1
+#define ADDR_RDP (ADDR_BAUD + LEN_BAUD)
+#define LEN_RDP 1
 
-#define ADDR_SIG               	(ADDR_RDP+LEN_RDP)
-#define LEN_SIG                	32
+#define ADDR_SIG (ADDR_RDP + LEN_RDP)
+#define LEN_SIG 32
 
-#define ADDR_SYMBOL            	(ADDR_SIG+LEN_SIG)
-#define LEN_SYMBOL            	8
+#define ADDR_SYMBOL (ADDR_SIG + LEN_SIG)
+#define LEN_SYMBOL 8
 
-#define ADDR_DIR_SD             (ADDR_SYMBOL+LEN_SYMBOL)
-#define LEN_DIR_SD              2
+#define ADDR_DIR_SD (ADDR_SYMBOL + LEN_SYMBOL)
+#define LEN_DIR_SD 2
 
-#define ADDR_RDC_RATE			(ADDR_DIR_SD+LEN_DIR_SD)
-#define LEN_RDC_RATE			1
+#define ADDR_RDC_RATE (ADDR_DIR_SD + LEN_DIR_SD)
+#define LEN_RDC_RATE 1
 
-#define ADDR_HALF_SEAL			(ADDR_RDC_RATE+LEN_RDC_RATE)
-#define LEN_HALF_SEAL			1
+#define ADDR_HALF_SEAL (ADDR_RDC_RATE + LEN_RDC_RATE)
+#define LEN_HALF_SEAL 1
 //------------------------------------------------------------------------------------------------------------
 
-#define NORMAL_BLINK            1500       //正常运行的闪烁间隔
-#define RETRY_TIME_OUT          400        //异常运行的闪烁间隔
+#define NORMAL_BLINK 1500  // 正常运行的闪烁间隔
+#define RETRY_TIME_OUT 400 // 异常运行的闪烁间隔
 
-#define	KEY		    PBin(5)
-#define	RX_EN()		(PBout(1)=0)
-#define	TX_EN()		(PBout(1)=1)
+#define KEY PBin(5)
+#define RX_EN() (PBout(1) = 0)
+#define TX_EN() (PBout(1) = 1)
 
-enum PROTOCAL
-{
-    MY_MODBUS,
-    EXT_COMM
-};
+    enum PROTOCAL {
+        MY_MODBUS,
+        EXT_COMM
+    };
 
 typedef struct
 {
-    uint8   typeProtocal;
-    uint8   bdrate;
-    bool    bRdPulse;
-    uint32  OptBlockLast;
+    uint8 typeProtocal;
+    uint8 bdrate;
+    bool bRdPulse;
+    uint32 OptBlockLast;
     uint32_t protectTimeOut;
-//    uint32_t totalCnt;        /* 切换次数 */
-    uint32_t burnCnt;       // 烧机次数
-    bool    bCountLastTime;
-    uint32_t lastTime;      // 切换时间
-}_SYS_T;
+    //    uint32_t totalCnt;        /* 切换次数 */
+    uint32_t burnCnt; // 烧机次数
+    bool bCountLastTime;
+    uint32_t lastTime; // 切换时间
+} _SYS_T;
 PEXT _SYS_T syspara;
 
 PEXT uint8 intCtrl;

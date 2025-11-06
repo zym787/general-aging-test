@@ -25,7 +25,7 @@ void TermVR(char rw)
     int getInt;
     if(rw==READ_ACT)
     {
-        printd("\r\n %s", SOFT_VER_C);
+        printd("\r\n %s", AT_VERSION_STRING);
     }
     else
     {
@@ -815,7 +815,7 @@ void TermInspection(char rw)
 {
     printd("\r\n");
     /* 点检参数 */
-    printd("\r\n VR   : %s", SOFT_VER_C);               /* 版本号 */
+    printd("\r\n VR   : %s", AT_VERSION_STRING);               /* 版本号 */
     printd("\r\n PCB  : %s", PCB_VR);                   /* PCB版本号 */
     printd("\r\n TIME : %s %s", __DATE__, __TIME__);    /* 时间 */
     printd("\r\n ADDR : %d", ModbusPara.mAddrs);        /* 地址 */

@@ -408,21 +408,14 @@ int main(void)
     GPIOInit();
     delay_ms(100);
     BootInterface();
-#ifndef LIMIT_TEMP_SPD /* 不开启临时速度限制 */
+
     printd("\r\n Version:%s(%08X)  Time: %s %s \
             \r\n Description:%s  %s  (%s)\
             \r\n PCB:%s  %s \r\n",
-           SOFT_VER_C, SOFT_VER, __DATE__, __TIME__,
-           DESCRIPTION, HOLE_INFO, CONTROL,
+           AT_VERSION_STRING, AGING_TEST_VERSION, __DATE__, __TIME__,
+           DESCRIPTION, CONTROL,
            PCB_VR, HARDWARE_DESCRIPTION);
-#else /* 开启临时速度限制 */
-    printd("\r\n Version:%s(%08X)  Time: %s %s \
-            \r\n Description:%s  %s  (%s) %s\
-            \r\n PCB:%s  %s \r\n",
-           SOFT_VER_C, SOFT_VER, __DATE__, __TIME__,
-           DESCRIPTION, HOLE_INFO, CONTROL, LTS,
-           PCB_VR, HARDWARE_DESCRIPTION);
-#endif
+
     if (syspara.typeProtocal == MY_MODBUS)
         ModbusInit(); // AGS协议
     else

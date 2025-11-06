@@ -15,14 +15,8 @@ typedef enum
     true
 }bool;
 
-/* 是否开机末端孔 默认不开启 ! */
-//#define END_HOLE    /* 开机末端孔 */
-
-/* 是否限制临时速度 默认不开启 仅r5特殊定制使用! */
-#define LIMIT_TEMP_SPD
-
 /* 发行模式 屏蔽调试输出 */
-#define RELEASE
+// #define RELEASE
 
 #ifdef RELEASE
 #undef DEBUG
@@ -43,10 +37,6 @@ typedef enum
 #ifdef A12_909_A2
     #define PCB_VR                  "A12_909_A2"
     #define HARDWARE_DESCRIPTION     "Vertical Version (2.2A Max)"
-#endif
-
-#ifdef LIMIT_TEMP_SPD
-    #define LTS                     "LTS"
 #endif
 
 //#define RED4

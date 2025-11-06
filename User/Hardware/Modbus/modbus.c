@@ -233,11 +233,11 @@ void MB_ReadHoldingRegisters(void)
         }
         else if(0x03 == op_addr)            /* 读版本 */
         {
-            ModbusPara.tBuf[3] = (SOFT_VER >> 24) & 0xFF;
-            ModbusPara.tBuf[4] = (SOFT_VER >> 16) & 0xFF;
-            ModbusPara.tBuf[5] = (SOFT_VER >> 8) & 0xFF;
-            ModbusPara.tBuf[6] = (SOFT_VER >> 0) & 0xFF;   /* 模块版本号 */
-            byteCount = 7;
+//            ModbusPara.tBuf[3] = (SOFT_VER >> 24) & 0xFF;
+//            ModbusPara.tBuf[4] = (SOFT_VER >> 16) & 0xFF;
+//            ModbusPara.tBuf[5] = (SOFT_VER >> 8) & 0xFF;
+//            ModbusPara.tBuf[6] = (SOFT_VER >> 0) & 0xFF;   /* 模块版本号 */
+//            byteCount = 7;
         }
         else if(0x07 == op_addr)            /* 读波特率 */
         {
