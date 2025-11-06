@@ -1,11 +1,11 @@
 {
     "folders": [
         {
-            "path": "."
+            "name": "general_aging_test",
+            "path": ".."
         },
         {
-            "name": "project root",
-            "path": ".."
+            "path": "."
         }
     ],
     "settings": {

@@ -8,18 +8,60 @@ virtualFolder:
   name: <virtual_root>
   files: []
   folders:
-    - name: Source Group 1
-      files: []
+    - name: StartUp
+      files:
+        - path: ../User/App/startup_stm32f10x_md.s
+      folders: []
+    - name: App
+      files:
+        - path: ../User/App/main.c
+      folders: []
+    - name: HARDWARE
+      files:
+        - path: ../User/Hardware/valve/valve.c
+        - path: ../User/Hardware/EEPROM/EEP24Serial.c
+        - path: ../User/Hardware/Modbus/modbus.c
+        - path: ../User/Hardware/usinterface/usFunc.c
+        - path: ../User/Hardware/Modbus/ModBusCrc16.c
+        - path: ../User/Hardware/usinterface/USINTF_CR-0.lib
+        - path: ../User/Hardware/motor/Smotor.lib
+        - path: ../User/Hardware/protExt/protExt.c
+        - path: ../User/Hardware/signal/signal.c
+      folders: []
+    - name: SYSTEM
+      files:
+        - path: ../User/System/delay/delay.c
+        - path: ../User/System/sys/sys.c
+        - path: ../User/System/usart/usart.c
+        - path: ../User/System/timer/timer.c
+      folders: []
+    - name: Doc
+      files:
+        - path: ../Doc/general-aging-test修改说明.md
       folders: []
 dependenceList: []
 outDir: build
 miscInfo:
-  uid: 12ed10a27321332d7cb6ee7dc245477e
+  uid: c27162d9fb6ca8d3d47c1b3b90e01d0e
 targets:
   Target 1:
     cppPreprocessAttrs:
-      defineList: []
-      incList: []
+      defineList:
+        - STM32F10X_MD
+      incList:
+        - ../User/App
+        - ../User/CoreSupport
+        - ../User/Hardware/EEPROM
+        - ../User/Hardware/Modbus
+        - ../User/Hardware/motor
+        - ../User/Hardware/protExt
+        - ../User/Hardware/signal
+        - ../User/Hardware/usinterface
+        - ../User/Hardware/valve
+        - ../System/delay
+        - ../System/sys
+        - ../System/usart
+        - ../System/timer
       libList: []
     excludeList: []
     toolchain: AC5
