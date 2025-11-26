@@ -53,18 +53,6 @@ void ModbusInit(void)
         ModbusPara.rBuf[cnt] = 0;
         ModbusPara.tBuf[cnt] = 0;
     }
-
-    for(cnt = 0 ; cnt <LENGTH_COIL_REG ; cnt++)
-        CoilBitPara[cnt] = 0;
-
-    for(cnt = 0 ; cnt <LENGTH_DiscreteREG ; cnt++)
-        DiscreteBitPara[cnt] = 0;
-
-    for(cnt = 0 ; cnt <LENGTH_HoldingREG ; cnt++)
-        HoldingREGPara[cnt] = 0;
-
-    for(cnt = 0 ; cnt <LENGTH_InputREG ; cnt++)
-        InputREGPara[cnt] = 0;
 }
 
 
@@ -213,31 +201,14 @@ void MB_ReadHoldingRegisters(void)
         if(0x00 == op_addr)                /* 读状态 */
         {
             ModbusPara.tBuf[3] = Valve.status;              /* 模块状态 */
-            ModbusPara.tBuf[4] = Valve.portCur;             /* 当前通道 */
+            ModbusPara.tBuf[4] = Valve.spd;                 /* 速度 */
             ModbusPara.tBuf[5] = ModbusPara.mAddrs;         /* 模块地址 */
-            ModbusPara.tBuf[6] = valveFix.fix.portCnt;      /* 模块通道数 */
-            ModbusPara.tBuf[7] = Valve.fDirCw;              /* CW补偿值 */
-            ModbusPara.tBuf[8] = Valve.fDirCCw;             /* CCW补偿值 */
-            ModbusPara.tBuf[9] = Valve.spd;                 /* 速度 */
-            byteCount = 10;
-        }
-        else if(0x01 == op_addr)           /* 读当前通道 */
-        {
-            ModbusPara.tBuf[3] = Valve.portCur;             // 通道编号
-            byteCount = 4;
+            byteCount = 6;
         }
         else if(0x02 == op_addr)           /* 读地址 */
         {
             ModbusPara.tBuf[3] = ModbusPara.mAddrs; /* 地址 */
             byteCount = 4;
-        }
-        else if(0x03 == op_addr)            /* 读版本 */
-        {
-//            ModbusPara.tBuf[3] = (SOFT_VER >> 24) & 0xFF;
-//            ModbusPara.tBuf[4] = (SOFT_VER >> 16) & 0xFF;
-//            ModbusPara.tBuf[5] = (SOFT_VER >> 8) & 0xFF;
-//            ModbusPara.tBuf[6] = (SOFT_VER >> 0) & 0xFF;   /* 模块版本号 */
-//            byteCount = 7;
         }
         else if(0x07 == op_addr)            /* 读波特率 */
         {
@@ -258,20 +229,6 @@ void MB_ReadHoldingRegisters(void)
         else if(0x09 == op_addr)           /* 读速度 */
         {
             ModbusPara.tBuf[3] = Valve.spd; /* 速度 */
-            byteCount = 4;
-        }
-//        else if(0x0A == op_addr)           /* 读切换次数 */
-//        {
-//            ModbusPara.tBuf[3] = ((uint8*)&syspara.totalCnt)[3];
-//            ModbusPara.tBuf[4] = ((uint8*)&syspara.totalCnt)[2];
-//            ModbusPara.tBuf[5] = ((uint8*)&syspara.totalCnt)[1];
-//            ModbusPara.tBuf[6] = ((uint8*)&syspara.totalCnt)[0];
-//            byteCount = 7;
-//        }
-        else if(0x63 == op_addr)        /* 读通道数 */
-        {
-            I2CPageRead_Nbytes(ADDR_PORT_CNT, LEN_PORT_CNT, &valveFix.fix.portCnt);
-            ModbusPara.tBuf[3] = valveFix.fix.portCnt;
             byteCount = 4;
         }
         else
@@ -316,42 +273,7 @@ void MB_PresetSingleHoldingRegister(void)
         ModbusPara.tBuf[0] = ModbusPara.rBuf[0];    /* 设备地址 */
         ModbusPara.tBuf[1] = ModbusPara.rBuf[1];    /* 功能码 */
         ModbusPara.tBuf[2] = ModbusPara.rBuf[2];    /* 操作码/操作地址 */
-        if(0x00 == op_addr)             /* 写通道A */
-        {
-            if ((ModbusPara.rBuf[3] && valveFix.fix.portCnt >= ModbusPara.rBuf[3]) &&
-                    (6 == ModbusPara.rCnt))
-            {
-                if(VALVE_RUN_END == Valve.status)
-                {
-                    Valve.portDes = ModbusPara.rBuf[3];
-                    Valve.dir = 0xff;       /* 就近切换 */
-                    I2CPageRead_Nbytes(ADDR_SPD, LEN_SPD, &Valve.spd);
-                    if(tBoundary.spd_min > Valve.spd || tBoundary.spd_max < Valve.spd)
-                        Valve.spd = tBoundary.spd_min;
-                    speed[AXSV] = accel[AXSV] = 100;
-                    decel[AXSV] = 200;
-                    speed[AXSV] *= (Valve.spd);
-                    speed[AXSV] *= (rdc.rate);
-                    accel[AXSV] *= (Valve.spd);
-                    accel[AXSV] *= (rdc.rate);
-                    decel[AXSV] *= (Valve.spd);
-                    decel[AXSV] *= (rdc.rate);
-                }
-                else if(VALVE_ERR == Valve.status)
-                {
-                    ModbusPara.sERR = ERR_MB_ERROR;  /* 从设备故障 */
-                }
-                else
-                {
-                    ModbusPara.sERR = ERR_MB_BUSY;  /* 从设备忙 */
-                }
-            }
-            else
-            {
-                ModbusPara.sERR = ERR_MB_DATA;  /* 操作数据无效 */
-            }
-        }
-        else if(0x01 == op_addr)        /* 写地址 */
+        if(0x01 == op_addr)        /* 写地址 */
         {
             if((AGS_ADDR_MIN <= ModbusPara.rBuf[3] && AGS_ADDR_MAX >= ModbusPara.rBuf[3]) && 
                 (6 == ModbusPara.rCnt))
@@ -376,10 +298,6 @@ void MB_PresetSingleHoldingRegister(void)
                 Valve.bReInit = 1;
                 Valve.ErrBlinkTime = RETRY_TIME_OUT;
                 I2CPageRead_Nbytes(ADDR_PORT_CNT, LEN_PORT_CNT, &valveFix.fix.portCnt);
-                (CHANNEL_MIN > valveFix.fix.portCnt ||
-                 CHANNEL_MAX < valveFix.fix.portCnt) ?
-                (valveFix.fix.portCnt = CHANNEL_DEF) :
-                (valveFix.fix.portCnt);
                 I2CPageRead_Nbytes(ADDR_VALVE_FIX, LEN_VALVE_FIX, &Valve.fixOrg);
                 I2CPageRead_Nbytes(ADDR_DIR_FIX, LEN_DIR_FIX, &valveFix.fix.dirGap);
             }
@@ -420,7 +338,7 @@ void MB_PresetSingleHoldingRegister(void)
         }
         else if(0x09 == op_addr)        /* 写速度 */
         {
-            if((tBoundary.spd_min <= ModbusPara.rBuf[3] && tBoundary.spd_max >= ModbusPara.rBuf[3]) && 
+            if((SPD_MIN <= ModbusPara.rBuf[3] && SPD_MAX >= ModbusPara.rBuf[3]) && 
                 6 == ModbusPara.rCnt)
             {
                 Valve.spd = ModbusPara.rBuf[3];
@@ -428,23 +346,49 @@ void MB_PresetSingleHoldingRegister(void)
             }
             else if(0 == ModbusPara.rBuf[3])
             {
-                Valve.spd = tBoundary.spd_min;
+                Valve.spd = INIT_SPD;
                 I2CPageWrite_Nbytes(ADDR_SPD, LEN_SPD, &Valve.spd);
             }
             else
             { 
                 ModbusPara.sERR = ERR_MB_DATA;  /* 操作数据无效 */
             }
+            speed[AXSV] = accel[AXSV] = 100;
+            decel[AXSV] = 200;
+            speed[AXSV] *= (Valve.spd);
+            speed[AXSV] *= (rdc.rate);
+            accel[AXSV] *= (Valve.spd);
+            accel[AXSV] *= (rdc.rate);
+            decel[AXSV] *= (Valve.spd);
+            decel[AXSV] *= (rdc.rate);
+            Valve.moveFlag = 1;
         }
-//        else if(0xFF == op_addr)
-//        {
-//            printd("\r\n rcv para: %02x %02x %02x %02x",
-//                   ModbusPara.rBuf[3], ModbusPara.rBuf[5], ModbusPara.rBuf[6], ModbusPara.rBuf[7]);
-//            I2CPageWrite_Nbytes(ADDR_MODULE_NUM, LEN_MODULE_NUM, &ModbusPara.rBuf[3]);
-//            I2CPageWrite_Nbytes(ADDR_VALVE_FIX, LEN_VALVE_FIX, &ModbusPara.rBuf[6]);
-//            I2CPageWrite_Nbytes(ADDR_DIR_FIX, LEN_DIR_FIX, &ModbusPara.rBuf[7]);
-//            I2CPageWrite_Nbytes(ADDR_PORT_CNT, LEN_PORT_CNT, &ModbusPara.rBuf[5]);
-//        }
+        else if (0x21 == op_addr) /* 写电流 */
+        {
+            if ((6 == ModbusPara.rCnt) && (0 <= ModbusPara.rBuf[3] && ModbusPara.rBuf[3] <= 7))
+            {
+                ISET(ModbusPara.rBuf[3]);
+            }
+            else
+            {
+                ISET(I_26A);
+                ModbusPara.sERR = ERR_MB_DATA; /* 操作数据无效 */
+            }
+        }
+        else if (0x22 == op_addr) /* 急停 */
+        {
+            if (0x00 == ModbusPara.rBuf[3] && 6 == ModbusPara.rCnt)
+            {
+                srd[AXSV].accel_count = -1;
+                srd[AXSV].run_state = DECEL;
+                Valve.status = VALVE_RUN_END;
+                VALVE_ENA = DISABLE;
+            }
+            else
+            {
+                ModbusPara.sERR = ERR_MB_DATA; /* 操作数据无效 */
+            }
+        }
         else
         {
             ModbusPara.sERR = ERR_MB_ADDR;  /* 超出操作地址范围或者操作地址无效 */
@@ -479,6 +423,7 @@ void MB_PresetMultipleHoldingRegisters(void)
 {
     unsigned short reg_num;
     unsigned char dvc_addr, op_addr, byteCount;
+   
 
     dvc_addr = ModbusPara.rBuf[0];      /* 模块地址 */
     op_addr = ModbusPara.rBuf[2];       /* 端口编号 */
@@ -488,64 +433,38 @@ void MB_PresetMultipleHoldingRegisters(void)
         ModbusPara.tBuf[1] = ModbusPara.rBuf[1];    /* 功能码 */
         ModbusPara.tBuf[2] = ModbusPara.rBuf[2];    /* 操作码/操作地址 */
 
-        /* 地址  10功能码  00操作码  通道  速度  方向  CRC*2 */
-        if(0x00 == op_addr)
+        /* 地址  10功能码  F0操作码  速度  方向 圈数  CRC*2 */
+        if(0xF0 == op_addr)
         {
-            if ((ModbusPara.rBuf[3] && valveFix.fix.portCnt >= ModbusPara.rBuf[3]) && 
-                ((tBoundary.spd_min <= ModbusPara.rBuf[4] && tBoundary.spd_max >= ModbusPara.rBuf[4]) || 
-                0 == ModbusPara.rBuf[4]) && 
-                (VALVE_DIR_CW == ModbusPara.rBuf[5] || VALVE_DIR_CCW == ModbusPara.rBuf[5] ||
-                 VALVE_DIR_NER == ModbusPara.rBuf[5]) && 8 == ModbusPara.rCnt)
+            if ((0 <= ModbusPara.rBuf[3] && SPD_MAX >= ModbusPara.rBuf[3]) &&
+                (VALVE_DIR_CW == ModbusPara.rBuf[4] || VALVE_DIR_CCW == ModbusPara.rBuf[4]) &&
+                (0x3F >= ModbusPara.rBuf[5]) && 9 == ModbusPara.rCnt)
             {
-                if(Valve.status == VALVE_RUN_END)
+                uint8_t tempSpd = ModbusPara.rBuf[3];
+                uint32_t tpFloat = rdc.stepRound * (ModbusPara.rBuf[5] * 0xFF + ModbusPara.rBuf[6]);
+
+                if (tpFloat == 0)
                 {
-                    Valve.portDes = ModbusPara.rBuf[3]; /* 目标通道 */
+                    srd[AXSV].accel_count = -1;
+                    srd[AXSV].run_state = DECEL;
+                    Valve.status = VALVE_RUN_END;
+                    VALVE_ENA = DISABLE;
+                    printd("\r\n Pause:%d ", tpFloat);
+                    return;
                 }
-                else if(Valve.status == VALVE_RUNNING) /* 正在运行可记录4条连续指令 */
+
+                ///速度为0时使用设置速度，不为零使用临时速度
+                if (tempSpd == 0)
                 {
-                    if(Valve.serialNum < PREPORTCNT)
-                    {
-                        Valve.serialPort[Valve.serialNum++] = ModbusPara.rBuf[3];
-                    }
-                    ModbusPara.sERR = ERR_MB_AFFIRM;  /* 从设备确认 */
-                }
-                else if(VALVE_ERR == Valve.status)
-                {
-                    ModbusPara.sERR = ERR_MB_ERROR;  /* 从设备故障 */
-                }
-                else
-                {
-                    ModbusPara.sERR = ERR_MB_BUSY;  /* 从设备忙 */
-                }
-                uint8_t tempSpd = 0;
-                if(0 == ModbusPara.rBuf[4])
-                {
-                    /* 小于最小速度均按最小速度处理 */
-                    tempSpd = tBoundary.spd_min;
-                }
-                else
-                {
-                    /* 临时速度 */
-#ifdef LIMIT_TEMP_SPD
-                    /* 限制临时速度 仅D版特殊定制使用! */
-                    if(ModbusPara.rBuf[4] <= 30)
-                    {
-                        tempSpd = ModbusPara.rBuf[4];
-                    }
-                    else
-                    {
-                        /* 临时速度超过30部分限制 */
-                        tempSpd = 30 + (ModbusPara.rBuf[4] - 30) / 2;
-                    }
-                    printd("\r\n (LTS) Input:%d =Down=> tempSpd:%d ", 
-                        ModbusPara.rBuf[4], tempSpd);
-#else
-                    tempSpd = ModbusPara.rBuf[4];
-                    printd("\r\n tempSpd:%d ", tempSpd);
-#endif
-                }
-                Valve.dir = ModbusPara.rBuf[5];     /* 方向 */
-                speed[AXSV] = accel[AXSV] = 100;
+                    tempSpd = Valve.spd;
+                } 
+
+                Valve.dir = ModbusPara.rBuf[4];     /* 方向 */
+
+                VALVE_ENA = ENABLE;
+
+                speed[AXSV] = 100;
+                accel[AXSV] = 100;
                 decel[AXSV] = 200;
                 speed[AXSV] *= (tempSpd);
                 speed[AXSV] *= (rdc.rate);
@@ -553,6 +472,11 @@ void MB_PresetMultipleHoldingRegisters(void)
                 accel[AXSV] *= (rdc.rate);
                 decel[AXSV] *= (tempSpd);
                 decel[AXSV] *= (rdc.rate);
+
+                (Valve.dir == CCW) ? (tpFloat *= -1) : (tpFloat);
+                AxisMoveRel(AXSV, (int)tpFloat, accel[AXSV] * 2, decel[AXSV] * 2, speed[AXSV]);
+
+                printd("\r\n step:%d ", tpFloat);
             }
             else
             {

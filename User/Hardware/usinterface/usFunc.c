@@ -52,37 +52,6 @@ void TermList(char rw)
 */
 void TermMap(char rw)
 {
-    char getChar[2][P_LEN+1];
-    int getInt=0;
-    int *getAddr=NULL;
-
-    memset(getChar, 0, sizeof(getChar));
-    if(rw==READ_ACT)
-    {
-        printd("\r\n No para");
-    }
-    else
-    {
-        unsigned char ret = FetchChar(3, 0, str.rcvStr, *getChar);
-        if(ret)
-        {
-            printd("\r\n Err code %d", ret);
-            return;
-        }
-        getAddr = (int *)strtohex(*getChar);
-        if(**(getChar+1))
-        {//判断是否有参数写入
-            getInt = str2int(*(getChar+1));
-            *getAddr = getInt;
-            printd("\r\n Wr 0x%08x to 0x%08x", getInt, getAddr);
-        }
-        else
-        {//无参数，取指
-            getInt = (int)(*getAddr);
-            printd("\r\n Rd 0x[%02x %02x %02x %02x] from 0x%08x",
-                (char)(getInt>>24), (char)(getInt>>16), (char)(getInt>>8), (char)(getInt>>0), getAddr);
-        }
-    }
 }
 
 
@@ -167,75 +136,11 @@ void TermIIC(char rw)
 
 void TermCat(char rw)
 {
-    int getInt[2] = {0, 0};
-    if(rw==READ_ACT)
-    {
-        printd("\r\n Cat comm");
-    }
-    else
-    {
-        unsigned char ret = FetchInt(3, 0, str.rcvStr, getInt);
-        printd("\r\n Cat %d %d", *(getInt+0), *(getInt+1));
-       if(ret)
-        {
-            printd("\r\n Err code %d", ret);
-            return;
-        }
-        switch(*(getInt+0))
-        {
-            case 1:
-
-                break;
-            case 2:
-
-                break;
-            case 3:
-
-                break;
-            case 4:
-
-                break;
-            default:
-                break;
-        }
-    }
 }
 
 
 void TermFetch(char rw)
 {
-    int getInt[2] = {0, 0};
-    if(rw==READ_ACT)
-    {
-        printd("\r\n Cat comm");
-    }
-    else
-    {
-        unsigned char ret = FetchInt(3, 2, str.rcvStr, getInt);
-        if(ret)
-        {
-            printd("\r\n Err code %d", ret);
-            return;
-        }
-        printd("\r\n Fet %d %d", *(getInt+0), *(getInt+1));
-        switch(*(getInt+0))
-        {
-            case 1:
-
-                break;
-            case 2:
-
-                break;
-            case 3:
-
-                break;
-            case 4:
-
-                break;
-            default:
-                break;
-        }
-    }
 }
 
 
@@ -244,49 +149,6 @@ void TermFetch(char rw)
 */
 void TermTs(char rw)
 {
-    int getInt[2]={0, 0};
-//    uint8 buffer[2]={0,0};
-    if(rw == READ_ACT)
-    {
-        printd("%s", S_LIST_SH);
-        printd("%s", S_LIST_SBD);
-        printd("%s", S_LIST_SE);
-    }
-    else
-    {
-        unsigned char ret = FetchInt(2, 0, str.rcvStr, getInt);
-        if(ret)
-        {
-            printd("\r\n Err code %d", ret);
-            return;
-        }
-        switch(getInt[0])
-        {
-            case 0:
-                printd("\r\n Move axis %d rounds", getInt[1]);
-                if(!MotionStatus[AXSV])
-                    AxisMoveRel(AXSV, -(int)rdc.stepRound*getInt[1], accel[AXSV], decel[AXSV], speed[AXSV]);
-                break;
-            case 1:
-                Valve.portDes = getInt[1];
-                break;
-            case 2:
-                if(getInt[1]<=64)
-                {
-                    ModbusPara.mAddrs = getInt[1];
-                    printd("\r\n Set addrs %d", getInt[1]);
-                    I2CPageWrite_Nbytes(ADDR_MODULE_NUM, LEN_MODULE_NUM, (uint8 *)&getInt[1]);
-                }
-                break;
-            case 59686681:
-                valveFix.fix.portCnt = getInt[1];
-                I2CPageWrite_Nbytes(ADDR_PORT_CNT, LEN_PORT_CNT, &valveFix.fix.portCnt);
-                printd("\r\n portCnt%d", valveFix.fix.portCnt);
-                break;
-            default:
-                break;
-        }
-    }
 }
 
 
@@ -296,38 +158,6 @@ void TermTs(char rw)
 */
 void TermPos(char rw)
 {
-    int getInt[2] = {0,0};
-    if(rw == READ_ACT)
-    {
-        /* 就近切换下一通道 */
-        Valve.dir = 0xFF;
-        if(valveFix.fix.portCnt == Valve.portCur)
-        {
-            Valve.portDes = 1;
-        }
-        else
-        {
-            Valve.portDes = Valve.portCur + 1;
-        }
-        printd("\r\n Nearby:%d==>%d", Valve.portCur, Valve.portDes);
-    }
-    else
-    {
-        unsigned char ret = FetchInt(3, 0, str.rcvStr, getInt);
-        if(ret)
-        {
-            printd("\r\n Err code %d", ret);
-            return;
-        }
-        if(Valve.status==VALVE_RUN_END)
-        {
-            Valve.portDes = getInt[0];
-            Valve.dir = getInt[1];
-            printd("\r\n %d==>%d", Valve.portCur, getInt[0]);
-            if(getInt[1]==255)
-                printd(" short");
-        }
-    }
 }
 
 
@@ -337,40 +167,6 @@ void TermPos(char rw)
 */
 void TermFix(char rw)
 {
-    int getInt[2] = {0, 0};
-    if(rw == READ_ACT)
-    {
-//        I2CPageRead_Nbytes(ADDR_VALVE_FIX, LEN_VALVE_FIX, &valveFix.array[valveFix.fix.portCnt-1]);
-//        printd("\r Fix:%d", valveFix.array[valveFix.fix.portCnt-1]);
-        I2CPageRead_Nbytes(ADDR_VALVE_FIX, LEN_VALVE_FIX, &Valve.fixOrg);
-        printd("\r\n Fix:%d", Valve.fixOrg);
-        I2CPageRead_Nbytes(ADDR_DIR_FIX, LEN_DIR_FIX, &valveFix.fix.dirGap);
-        printd("\r\n Dir:%d", valveFix.fix.dirGap);
-    }
-    else
-    {
-        unsigned char ret = FetchInt(3, 0, str.rcvStr, getInt);
-        if(ret)
-        {
-            printd("\r\n Err code %d", ret);
-            return;
-        }
-        switch(getInt[0])
-        {
-            case 0:
-//                valveFix.array[valveFix.fix.portCnt-1] = getInt[1];
-//                I2CPageWrite_Nbytes(ADDR_VALVE_FIX, LEN_VALVE_FIX, &valveFix.array[valveFix.fix.portCnt-1]);
-                Valve.fixOrg = getInt[1];
-                I2CPageWrite_Nbytes(ADDR_VALVE_FIX, LEN_VALVE_FIX, &Valve.fixOrg);
-                break;
-            case 1:
-                valveFix.fix.dirGap = getInt[1];
-                I2CPageWrite_Nbytes(ADDR_DIR_FIX, LEN_DIR_FIX, &valveFix.fix.dirGap);
-                break;
-            default:
-                break;
-        }
-    }
 }
 
 
@@ -458,7 +254,7 @@ void TermSpd(char rw)
             return;
         }
         
-        if(tBoundary.spd_min <= getInt && tBoundary.spd_max >= getInt)
+        if(SPD_MIN <= getInt && SPD_MAX >= getInt)
         {
             Valve.spd = getInt;
             printd("\r\n set speed to %d", Valve.spd);
@@ -466,8 +262,8 @@ void TermSpd(char rw)
         else
         {
             printd("\r\n %d Speed out of range (%dRDCR: %d-%d)", 
-                getInt, rdc.rate, tBoundary.spd_min, tBoundary.spd_max);
-            Valve.spd = tBoundary.spd_min;
+                getInt, rdc.rate, SPD_MIN, SPD_MAX);
+            Valve.spd = SPD_MIN;
             printd("\r\n Use default Speed %d", Valve.spd);
         }
         I2CPageWrite_Nbytes(ADDR_SPD, LEN_SPD, &Valve.spd);
@@ -603,14 +399,6 @@ void TermBaud(char rw)
 */
 void TermPulse(char rw)
 {
-    if(rw == READ_ACT)
-    {
-        if(syspara.bRdPulse==false)
-            syspara.bRdPulse = true;
-        else
-            syspara.bRdPulse = false;
-        I2CPageWrite_Nbytes(ADDR_RDP, LEN_RDP, &syspara.bRdPulse);
-    }
 }
 
 /*
@@ -632,27 +420,6 @@ void TermScan(char rw)
 */
 void TermDirCw(char rw)
 {
-    int getInt = 0;
-    if(rw == READ_ACT)
-    {
-        I2CPageRead_Nbytes(ADDR_DIR_SD, LEN_DIR_SD-1, (uint8 *)&getInt);
-        printd("\r\n 顺时针减速值:%d", getInt);
-    }
-    else
-    {
-        unsigned char ret = FetchInt(5, 0, str.rcvStr, &getInt);
-        if(ret)
-        {
-            printd("\r Err code %d", ret);
-            return;
-        }
-        if(getInt<=255)
-        {
-            I2CPageWrite_Nbytes(ADDR_DIR_SD, LEN_DIR_SD-1, (uint8 *)&getInt);
-            Valve.fDirCw = getInt;
-            printd("\r\n 设置顺时针减速值:%d", getInt);
-        }
-    }
 }
 
 /*
@@ -660,27 +427,6 @@ void TermDirCw(char rw)
 */
 void TermDirCCw(char rw)
 {
-    int getInt = 0;
-    if(rw == READ_ACT)
-    {
-        I2CPageRead_Nbytes(ADDR_DIR_SD+1, LEN_DIR_SD-1, (uint8 *)&getInt);
-        printd("\r\n 逆时针减速值:%d", getInt);
-    }
-    else
-    {
-        unsigned char ret = FetchInt(6, 0, str.rcvStr, &getInt);
-        if(ret)
-        {
-            printd("\r Err code %d", ret);
-            return;
-        }
-        if(getInt<=255)
-        {
-            I2CPageWrite_Nbytes(ADDR_DIR_SD+1, LEN_DIR_SD-1, (uint8 *)&getInt);
-            Valve.fDirCCw = getInt;
-            printd("\r\n 设置逆时针减速值:%d", getInt);
-        }
-    }
 }
 
 /*
@@ -708,33 +454,6 @@ void TermReset(char rw)
 */
 void TermCnt(char rw)
 {
-    int getInt = 0;
-    unsigned char ret = FetchInt(3, 0, str.rcvStr, &getInt);
-    if(ret)
-    {
-        printd("\r Err code %d", ret);
-        return;
-    }
-    if(rw == READ_ACT)
-    {
-        I2CPageRead_Nbytes(ADDR_PORT_CNT, LEN_PORT_CNT, &valveFix.fix.portCnt);
-        printd("\r\n portCnt:%d", valveFix.fix.portCnt);
-    }
-    else
-    {
-        if(CHANNEL_MIN <= getInt && CHANNEL_MAX >= getInt)
-        {
-            valveFix.fix.portCnt = getInt;
-            printd("\r\n set Channel to %d", valveFix.fix.portCnt);
-        }
-        else
-        {
-            printd("\r\n %d Channel out of range (%d-%d)", getInt, CHANNEL_MIN, CHANNEL_MAX);
-            valveFix.fix.portCnt = CHANNEL_DEF;
-            printd("\r\n Use default Channel %d", valveFix.fix.portCnt);
-        }
-        I2CPageWrite_Nbytes(ADDR_PORT_CNT, LEN_PORT_CNT, &valveFix.fix.portCnt);
-    }
 }
 
 /*
@@ -755,7 +474,7 @@ void TermRDCR(char rw)
         {
             printd("\r Err code %d", ret);
             return;
-        }        
+        }
         if (RDCR_1 == getInt || RDCR_4 == getInt || RDCR_10 == getInt || 
             RDCR_16 == getInt || RDCR_20 == getInt)
         {
@@ -776,36 +495,6 @@ void TermRDCR(char rw)
 */
 void TermHalf(char rw)
 {
-    int getInt = 0;
-    if(rw == READ_ACT)
-    {
-        I2CPageRead_Nbytes(ADDR_HALF_SEAL, LEN_HALF_SEAL, &Valve.bHalfSeal);
-        printd("\r Half Seal:%d  %s", Valve.bHalfSeal, 
-                (Valve.bHalfSeal) == 0 ? "OFF" : "ON");
-    }
-    else
-    {
-        unsigned char ret = FetchInt(4, 0, str.rcvStr, &getInt);
-        if(ret)
-        {
-            printd("\r Err code %d", ret);
-            return;
-        }
-        if(0 == getInt || 1 == getInt)
-        {
-            printd("\r\n set Half Seal:%d  %s", getInt, 
-                    (getInt) == 0 ? "OFF" : "ON");
-            Valve.bHalfSeal = getInt;
-            
-        }
-        else
-        {
-            printd("\r\n Non-zero valuse MUST BE forced to 1\
-                    \r\n ENABLE Half Seal");
-            Valve.bHalfSeal = 1;
-        }
-        I2CPageWrite_Nbytes(ADDR_HALF_SEAL, LEN_HALF_SEAL, &Valve.bHalfSeal);
-    }
 }
 
 /*
@@ -819,15 +508,9 @@ void TermInspection(char rw)
     printd("\r\n PCB  : %s", PCB_VR);                   /* PCB版本号 */
     printd("\r\n TIME : %s %s", __DATE__, __TIME__);    /* 时间 */
     printd("\r\n ADDR : %d", ModbusPara.mAddrs);        /* 地址 */
-    printd("\r\n CNT  : %d", valveFix.fix.portCnt);     /* 通道数 */
     printd("\r\n BAUD : %d", syspara.bdrate);           /* 波特率 */
     printd("\r\n SPD  : %d", Valve.spd);                /* 速度 */
     printd("\r\n RDCR : %d", rdc.rate);                 /* 减速比 */
-    printd("\r\n HALF : %d", Valve.bHalfSeal);          /* 半通道 */
-    printd("\r\n CW   : %d", Valve.fDirCw);
-    printd("\r\n CCW  : %d", Valve.fDirCCw);
-    printd("\r\n FIXO : %d", Valve.fixOrg);         /* 原点补偿 */
-    printd("\r\n FIXG : %d", valveFix.fix.dirGap);      /* 方向补偿 */
     /* 序列号 */
     printd("\r\n SN   : %02X %02X %02X %02X %02X", 
         Valve.SnCode[0], Valve.SnCode[1], Valve.SnCode[2], Valve.SnCode[3], Valve.SnCode[4]);
