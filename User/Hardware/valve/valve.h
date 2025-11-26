@@ -18,7 +18,7 @@
 #define I_16A               0x03
 #define I_05A               0x04
 
-#ifdef A12_909_A2
+#ifdef A12_909
 #define LED_WORK            PCout(15)
 #define VALVE_OPT           PAin(15)
 #define VALVE_ENA		    PAout(4)
@@ -30,7 +30,7 @@
 #define M_ISET_2           PBout(12)
 #define M_ISET_3           PAout(11)
 #endif
-#ifdef A12_906_B1
+#ifdef A12_906
 #define LED_WORK            PCout(14)
 #define VALVE_OPT           PCin(15)
 #define VALVE_ENA		    PAout(6)
@@ -47,15 +47,15 @@
     M_ISET_2=(val>>1&0x01);\
     M_ISET_3=(val>>2&0x01);
 
-#ifdef A12_909_A2
+#ifdef A12_909
 #define SCALE               64                      //当前细分数为64
 #endif
-#ifdef A12_906_B1
+#ifdef A12_906
 #define SCALE               16                      //当前细分数为64
 #endif
 #define P_ROUND                 200                     //每圈大步数为200
 
-#ifdef A12_909_A2
+#ifdef A12_909
 #define STEPS_1_DEGREE_RD01      (35.6)                 //每度需走的步数为12800/360=35.555~
 #define STEPS_01_DEGREE_RD01     (3.6)                  //每0.1度需走的步数为12800/3600=3.555~
 #define STEPS_1_DEGREE_RD04      (142.2)                 //每度需走的步数为12800/360=35.555~
@@ -65,7 +65,7 @@
 #define STEPS_1_DEGREE_RD16      (568.9)                 //每度需走的步数为12800/360=35.555~
 #define STEPS_01_DEGREE_RD16     (56.9)                  //每0.1度需走的步数为12800/3600=3.555~
 #endif
-#ifdef A12_906_B1
+#ifdef A12_906
 #define STEPS_1_DEGREE_RD01      (8.9)                 //每度需走的步数为12800/360=35.555~
 #define STEPS_01_DEGREE_RD01     (0.9)                  //每0.1度需走的步数为12800/3600=3.555~
 #define STEPS_1_DEGREE_RD04      (35.6)                 //每度需走的步数为12800/360=35.555~
