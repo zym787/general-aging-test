@@ -27,6 +27,8 @@ virtualFolder:
         - path: ../User/Hardware/motor/Smotor.lib
         - path: ../User/Hardware/protExt/protExt.c
         - path: ../User/Hardware/signal/signal.c
+        - path: ../User/Hardware/bsp.c
+        - path: ../User/Hardware/motor/motor.c
       folders: []
     - name: SYSTEM
       files:
@@ -62,6 +64,7 @@ targets:
         - ../User/System/sys
         - ../User/System/usart
         - ../User/System/timer
+        - ../User/Hardware
       libList: []
     excludeList: []
     toolchain: AC5

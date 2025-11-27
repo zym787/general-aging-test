@@ -19,42 +19,32 @@ void ParameterInit(void)
     /* 读取默认参数 */
     if(BOARD_0 == ReadBuf[0] && BOARD_1 == ReadBuf[1])
     {
-        printd("\r Read stored data");
+        printd("\r 读取系统参数");
 
         // 地址 0~63
         I2CPageRead_Nbytes(ADDR_MODULE_NUM, LEN_MODULE_NUM, &ModbusPara.mAddrs);
-        printd("\r Addr:%d", ModbusPara.mAddrs);
+        printd("\r 地址:%d", ModbusPara.mAddrs);
 
         /* 波特率 */
         I2CPageRead_Nbytes(ADDR_BAUD, LEN_BAUD, &syspara.bdrate);
-        printd("\r Baud:%d  %s bps", syspara.bdrate, 
+        printd("\r 波特率:%d  %s bps", syspara.bdrate, 
             (syspara.bdrate) == UART_BAUD_9600 ? "9600" : (syspara.bdrate) == UART_BAUD_19200 ? "19200" : 
             (syspara.bdrate) == UART_BAUD_38400 ? "38400" : "Error");
 
         // 烧机间隔
         I2CPageRead_Nbytes(ADDR_INTVL, LEN_INTVL, &intCtrl);
-        printd("\r Interval:%d Sec", intCtrl);
+        printd("\r 老化间隔:%d Sec", intCtrl);
 
         /* 序列号 */
         I2CPageRead_Nbytes(ADDR_SN, LEN_SN, Valve.SnCode);
-        printd("\r\n SN:");
+        printd("\r\n 序列号:");
         for(uint8_t i = 0; i < 5; ++i)
             printd(" %02X", *(Valve.SnCode + i));
-        
-        // 控制协议
-        I2CPageRead_Nbytes(ADDR_PROTOCAL, LEN_PROTOCAL, &syspara.typeProtocal);
-        printd("\r\n Protocal:%d %s", syspara.typeProtocal,
-            (syspara.typeProtocal) == MY_MODBUS ? "AGS" : "EXTCOM_HX");
-
 
         /* 减速比 */
         I2CPageRead_Nbytes(ADDR_RDC_RATE, LEN_RDC_RATE, &rdc.rate);
         switch(rdc.rate)
         {
-            case RDCR_1:
-                rdc.stepP1dgr = STEPS_1_DEGREE_RD01;
-                rdc.stepP01dgr = STEPS_01_DEGREE_RD01;
-                break;
             case RDCR_4:
                 rdc.stepP1dgr = STEPS_1_DEGREE_RD04;
                 rdc.stepP01dgr = STEPS_01_DEGREE_RD04;
@@ -72,24 +62,33 @@ void ParameterInit(void)
                 rdc.stepP01dgr = STEPS_01_DEGREE_RD16;
                 break;
             default:
-                printd("\r 减速比参数错误,缺省写入%d", RDCR_10);
-                rdc.rate = RDCR_10;
-                rdc.stepP1dgr = STEPS_1_DEGREE_RD10;
-                rdc.stepP01dgr = STEPS_01_DEGREE_RD10;
+                printd("\r 减速比参数错误,缺省写入%d", RDCR_1);
+            case RDCR_1:
+                rdc.rate = RDCR_1;
+                rdc.stepP1dgr = STEPS_1_DEGREE_RD01;
+                rdc.stepP01dgr = STEPS_01_DEGREE_RD01;
                 break;
         }
         rdc.stepRound = P_ROUND;    // 单圈步数 200
         rdc.stepRound *= SCALE;     // 细分
         rdc.stepRound *= rdc.rate;  // 减速比
-        printd("\r Rate:%d Round:%d", rdc.rate, rdc.stepRound);
+        printd("\r 减速比:%d 一圈步数:%d", rdc.rate, rdc.stepRound);
+
+        // 速度
+        I2CPageRead_Nbytes(ADDR_SPD, LEN_SPD, &Valve.spd);
+        printd("\r 速度:%d RPM", Valve.spd);
+        // 电流
+        I2CPageRead_Nbytes(ADDR_CURRENT_SET, LEN_CURRENT_SET, &syspara.currentSet);
+        printd("\r 电流:%d %sA", syspara.currentSet, 
+            (syspara.currentSet) == I_26A ? "2.6" : (syspara.currentSet) == I_22A ? "2.2" : 
+            (syspara.currentSet) == I_18A ? "1.8" : (syspara.currentSet) == I_16A ? "1.6" : "0.5");
     }
     else
     {
         __bFirstInit = 1;
-        Valve.bReInit = 0;
         /* 锁定驱动后再写入参数 */
         VALVE_ENA = DISABLE;
-        printd("\r\n Write default data");
+        printd("\r\n 写入默认参数");
         /* 板号 */
         ReadBuf[0] = BOARD_0;
         ReadBuf[1] = BOARD_1;
@@ -103,33 +102,49 @@ void ParameterInit(void)
         /* 老化间隔 5秒 */
         intCtrl = IntDflt;
         I2CPageWrite_Nbytes(ADDR_INTVL, LEN_INTVL, &intCtrl);
-        /* 减速比 10 */
-        rdc.rate = RDCR_10;
+        /* 减速比 1 */
+        rdc.rate = RDCR_1;
         I2CPageWrite_Nbytes(ADDR_RDC_RATE, LEN_RDC_RATE, &rdc.rate);
         /* 速度 */
-        Valve.spd = SpdDflt;
+        Valve.spd = 15;
         I2CPageWrite_Nbytes(ADDR_SPD, LEN_SPD, &Valve.spd);
-        /* 协议 */
-        syspara.typeProtocal = protocalDflt;
-        I2CPageWrite_Nbytes(ADDR_PROTOCAL, LEN_PROTOCAL, &syspara.typeProtocal);
+        // 电流设置 26A
+        syspara.currentSet = I_26A;
+        I2CPageWrite_Nbytes(ADDR_CURRENT_SET, LEN_CURRENT_SET, &syspara.currentSet);
         // 写入参数后 锁定驱动
         VALVE_ENA = DISABLE;
         printd("\r 写入成功,请复位!!!");
         
     }
     /* 速度 */
-    I2CPageRead_Nbytes(ADDR_SPD, LEN_SPD, &Valve.spd);
     if(SPD_MIN > Valve.spd || SPD_MAX < Valve.spd)
+    {
         Valve.spd = SPD_MIN;
-    printd("\r Speed:%d RPM", Valve.spd);
-    
+        printd("\r 速度超限，重写为%d RPM", Valve.spd);
+    }
+    speed[AXIS_VALVE] = 100;
+    accel[AXIS_VALVE] = 100;
+    decel[AXIS_VALVE] = 200;
+    speed[AXIS_VALVE] *= (Valve.spd);
+    speed[AXIS_VALVE] *= (rdc.rate);
+    accel[AXIS_VALVE] *= (Valve.spd);
+    accel[AXIS_VALVE] *= (rdc.rate);
+    decel[AXIS_VALVE] *= (Valve.spd);
+    decel[AXIS_VALVE] *= (rdc.rate);
+
+    ISET(syspara.currentSet);
 
     VALVE_ENA = DISABLE;
-    Valve.status = VALVE_INITING;
     Valve.ErrBlinkTime = NORMAL_BLINK;
     Valve.passByOne = 0;
 
     syspara.burnCnt = 0;    // 清空单次开机老化次数
+    syspara.resetFlag = false;  // 复位标志位0
+
+    /// 是否是第一次初始化
+    if (0 == __bFirstInit)
+    {
+    }
 }
 
 /*
@@ -162,39 +177,57 @@ void ErrBlink(void)
     }
 }
 
-// 出错响应立即停机
-uint8_t errActionImme(void)
-{
-    if (Valve.status != VALVE_ERR)
-    {
-        srd[AXSV].accel_count = -1;
-        srd[AXSV].run_state = DECEL;
-        Valve.ErrBlinkTime = RETRY_TIME_OUT;
-        Valve.status = VALVE_ERR;
-        VALVE_ENA = DISABLE;
-        return 1;
-    }
-    return 0;
-}
 
 void everySecDo(void)
 {
-    int32_t tpFloat = rdc.stepRound*3;
-        // 每秒检测一次
-        if (timerPara.sec > SEC)
+    static uint16_t secCnt_1s = 0;
+    static uint8_t pauseFlag = 0;
+    // int32_t tpFloat = rdc.stepRound*3;
+    if (0 == MotionStatus[AXIS_VALVE] && true == syspara.bCountLastTime)
+    {
+        syspara.bCountLastTime = false;
+        printd("\r\n > 运行时间:%d ms", syspara.lastTime);
+    }
+    // 每100ms检测一次
+    if (timerPara.sec > 100)
     {
         timerPara.sec = 0;
+        ++secCnt_1s;
+        if (0 == MotionStatus[AXIS_VALVE])
+        {
+            Valve.status = VALVE_RUN_END;
+        }
+        else
+        {
+            Valve.status = VALVE_RUNNING;
+        }
+
+        ///1秒执行一次
+        if (10 == secCnt_1s)
+        {
+            secCnt_1s = 0;
+            if (Valve.status == VALVE_RUN_END)
+            {
+                VALVE_ENA = DISABLE;
+            }
+            if (syspara.resetFlag == true)
+            {
+                syspara.resetFlag = false;
+                System_Reset();
+            }
+        }
+
         // if (Valve.moveFlag)
         // {
         //     Valve.status = VALVE_RUNNING;
         //     (Valve.dir == CCW) ? (tpFloat *= -1) : (tpFloat);
-        //     AxisMoveRel(AXSV, tpFloat, accel[AXSV] * 2, decel[AXSV] * 2, speed[AXSV]);
+        //     AxisMoveRel(AXIS_VALVE, tpFloat, accel[AXIS_VALVE] * 2, decel[AXIS_VALVE] * 2, speed[AXIS_VALVE]);
         //     VALVE_ENA = ENABLE;
         // }
         // else
         // {
-        //     srd[AXSV].accel_count = -1;
-        //     srd[AXSV].run_state = DECEL;
+        //     srd[AXIS_VALVE].accel_count = -1;
+        //     srd[AXIS_VALVE].run_state = DECEL;
         //     Valve.status = VALVE_RUN_END;
         //     VALVE_ENA = DISABLE;
         // }
@@ -206,60 +239,47 @@ void everySecDo(void)
 */
 int main(void)
 {
+    Valve.status = VALVE_INITING;
     Stm32_Clock_Init(9); /* 系统时钟设置 */
     delay_init(72);      /* 延时初始化 */
     JTAG_Set(JTAG_SWD_DISABLE);
     delay_ms(100);
     Usart1_Init(72, 115200); /* 串口初始化为115200 */
     iic_INIT();
-    ConfigValve();
     TIM2_Init(999, 71);   /* 10Khz的计数频率 */
     TIM4_Init(65535, 35); /* X轴脉冲定时器 */
     GPIOInit();
+    bsp_Init();
     delay_ms(100);
     BootInterface();
 
     printd("\r\n Version:%s(%08X)  Time: %s %s \
-            \r\n Description:%s  %s  (%s)\
+            \r\n Description:%s  %s \
             \r\n PCB:%s  %s \r\n",
            AT_VERSION_STRING, AGING_TEST_VERSION, __DATE__, __TIME__,
            DESCRIPTION, CONTROL,
            PCB_VR, HARDWARE_DESCRIPTION);
 
-    if (syspara.typeProtocal == MY_MODBUS)
-        ModbusInit(); // AGS协议
-    else
-        CommInit(); // HX协议
-    
+    ModbusInit(); // AGS协议
+
     ParameterInit();
-    
+
+    Valve.status = VALVE_RUN_END;   /* 初始化完成 */
+
     while (1)
     {
-        if (syspara.typeProtocal == MY_MODBUS)
-            ModbusProces();
-        else
-            UsartProcess();
-        // InitValve();
-        // ProcessValve();
+        ModbusProces();
         everySecDo();
-        // SignalScan();
-        // TestBurn();
-        DebugOut();
+        // DebugOut();
         ErrBlink();
     }
 }
 
 void DebugOut(void)
 {
-    if (timerPara.timeDbg > SEC * 3)
+    if (timerPara.timeDbg > SEC * 5)
     {
         timerPara.timeDbg = 0;
-#ifdef DEBUG
-        printd("\r\n 状态:0x%02x,方向:%d",Valve.status, srd[0].dir);
-        if (syspara.typeProtocal == MY_MODBUS)
-            printd("  AGS");
-        else
-            printd("  EXTCOM %d %d", protext.stepCnt, protext.time);
-#endif
+        dbg_printf("\r\n 状态:0x%02x,方向:%d", Valve.status, srd[0].dir);
     }
 }

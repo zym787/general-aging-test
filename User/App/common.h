@@ -27,7 +27,7 @@ typedef enum
 #endif
 
 // PCB定义
-#define A12_906    /* 不用 */
+#define A12_906    /* 906支持电流设置 */
 //#define A12_909  /* 901-C1套用 */
 
 #ifdef A12_906
@@ -39,15 +39,11 @@ typedef enum
     #define HARDWARE_DESCRIPTION     "Vertical Version (2.2A Max)"
 #endif
 
-//#define RED4
-//#define RED5
-//#define RED10
-//#define RED16
-
 //#define HALF_CHN
 //#define NEW_SCALE
 
 #include <stm32f10x.h>
+#include "motor.h"
 #include "sys.h"
 #include "usFunc.h"
 #include "usinterface.h"
@@ -61,6 +57,8 @@ typedef enum
 #include "main.h"
 #include "signal.h"
 #include "valve.h"
+#include "bsp.h"
+
 
 //正常的开关定义
 #define ON      1

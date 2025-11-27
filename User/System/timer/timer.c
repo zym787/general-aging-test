@@ -28,20 +28,23 @@ void TIM2_IRQHandler(void)
         ++timerPara.timeWaitMill;
         ++timerPara.timeOut;
         ++timerPara.sec;
-        if(VALVE_INITING == Valve.status || VALVE_RUNNING == Valve.status)
-            ++syspara.protectTimeOut;
-        if(protext.stepCnt)
+        if (true == syspara.bCountLastTime)
         {
-            if(++protext.time>500)
-            {
-                protext.time = 0;
-            	protext.rxCount = 0;
-            	protext.stepCnt = PROTOCOL_HEAD;
-                printd("\r\n EXT_COMM Err");
-            }        
+            ++syspara.lastTime;
         }
-        else
-            protext.time = 0;;
+            
+        // if(protext.stepCnt)
+        // {
+        //     if(++protext.time>500)
+        //     {
+        //         protext.time = 0;
+        //     	protext.rxCount = 0;
+        //     	protext.stepCnt = PROTOCOL_HEAD;
+        //         printd("\r\n EXT_COMM Err");
+        //     }        
+        // }
+        // else
+        //     protext.time = 0;;
         StrProc();
     }
 }

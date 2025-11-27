@@ -335,7 +335,7 @@
               <MiscControls></MiscControls>
               <Define>STM32F10X_MD</Define>
               <Undefine></Undefine>
-              <IncludePath>..\User\CoreSupport;..\User\App;..\User\System\delay;..\User\System\sys;..\User\System\timer;..\User\System\usart;..\User\Hardware\EEPROM;..\User\Hardware\Modbus;..\User\Hardware\motor;..\User\Hardware\protExt;..\User\Hardware\signal;..\User\Hardware\usinterface;..\User\Hardware\valve</IncludePath>
+              <IncludePath>..\User\CoreSupport;..\User\App;..\User\System\delay;..\User\System\sys;..\User\System\timer;..\User\System\usart;..\User\Hardware\EEPROM;..\User\Hardware\Modbus;..\User\Hardware\motor;..\User\Hardware\protExt;..\User\Hardware\signal;..\User\Hardware\usinterface;..\User\Hardware\valve;..\User\Hardware</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -443,6 +443,16 @@
               <FileName>valve.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\User\Hardware\valve\valve.c</FilePath>
+            </File>
+            <File>
+              <FileName>motor.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\User\Hardware\motor\motor.c</FilePath>
+            </File>
+            <File>
+              <FileName>bsp.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\User\Hardware\bsp.c</FilePath>
             </File>
           </Files>
         </Group>

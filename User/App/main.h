@@ -16,13 +16,14 @@
 
 /* Major-Minor-Revision */
 /* Major version */
-#define AT_VERSION_MAJOR 0 /**< Major version number (X.x.x) */
+#define AT_VERSION_MAJOR 1      /**< Major version number (X.x.x) */
 /* Minor version */
-#define AT_VERSION_MINOR 0 /**< Minor version number (x.X.x) */
+#define AT_VERSION_MINOR 0      /**< Minor version number (x.X.x) */
 /* Revise version */
-#define AT_VERSION_REVISION 1 /**< Patch version number (x.x.X) */
+#define AT_VERSION_REVISION 5   /**< Patch version number (x.x.X) */
 /* Pre-Release version: alpha,beta,rc */
-#define AT_VERSION_PRERELEASE "alpha.1"
+#define AT_VERSION_PRERELEASE   1 /**< Patch version number (alpha,beta,rc).n */
+#define AT_VERSION_PRERELEASE_FLAG "rc"
 
 /* Double expansion needed for stringification of macro values. */
 #define STR(s)          #s
@@ -31,62 +32,18 @@
 #define AT_VERSION_STRING   NUM2STR(AT_VERSION_MAJOR)##"."##\
                             NUM2STR(AT_VERSION_MINOR)##"."##\
                             NUM2STR(AT_VERSION_REVISION)##"."##\
-                            AT_VERSION_PRERELEASE
-#define AT_VERSION_CHECK(major, minor, revise) ((major * 10000U) + (minor * 100U) + revise)
+                            AT_VERSION_PRERELEASE_FLAG ##"."##\
+                            NUM2STR(AT_VERSION_PRERELEASE)
+#define AT_VERSION_CHECK(major, minor, revise, prerelease) ((major * 0x01000000) + (minor * 0x010000) + (revise * 0x0100) + (prerelease * 0x01))
 
-#define AGING_TEST_VERSION      AT_VERSION_CHECK(AT_VERSION_MAJOR, AT_VERSION_MINOR, AT_VERSION_REVISION)
+#define AGING_TEST_VERSION AT_VERSION_CHECK(AT_VERSION_MAJOR, AT_VERSION_MINOR, AT_VERSION_REVISION, AT_VERSION_PRERELEASE)
 
 #define BOARD_0 0x88
 #define BOARD_1 0x66
 
-//  v2.0.0r0        2024.07.24  修复半通道起始位错误 (TZY)
-//  v2.0.0r2        2024.08.09  保留半通道或1通道 (TZY)
-//  v2.0.0r3        2024.10.12  限制繁忙时命令响应 (TZY)
-//  v2.0.0r4        2025.01.23  修复最短路径切换指令返回值异常
-//  v2.0.0-r5       2025.07.23  修复部分默认参数写入乱码
-//                              分离软件版本号中的修改版次和版本名称，修改版本号，支持03读版本
-//                              初始化降速增扭
-//                              增加超时保护，LED报错快闪
-//                              10写临时速度超过30部分会降低一半
-//                              默认速度强制设置为20
-//                              修复10写临时速度会篡改系统速度，方向仍会被篡改
-//  v2.0.0-r6       2025.07.24  恢复10写临时速度，速度不做限制
-//                              添加LIMIT_TEMP_SPD宏开关限制临时速度
-//  v2.0.0-r7       2025.07.25  查版本可以只管看到版本号，不需要进行进制转换 20 00 00 07
-//                              添加09读速度，添加半通道默认关闭、波特率默认9600、CW/CCW默认0
-//                              优化modbus协议栈，规范术语，新增0E操作地址错误
-//                              添加07读写波特率
-//  v2.0.0-r8       2025.08.18  波特率支持38400
-//                  2025.08.19  AGS添加99读通道数,修复10写临时速度无法使用方向
-//                              06写功能码写通道00,写地址01,复位06,写波特率07,写速度09,序列号08添加写入参数限制
-//                              修复串口2,3无法通信问题,修复错误状态无法回复
-//  v2.0.0CD-r8     2025.08.19  使用宏开关区分开机末端孔及开机1号孔
-//                              屏蔽AGS协议栈及走位调试输出
-//                              优化版本号,2.0.0r4->C为开机1号孔,2.0.0r0->D为开机末端孔
-//                              读通道改为63操作码
-//  v2.0.0CD-r9     2025.08.20  修复下载口参数无法设置38400波特率
-//                              写入通道数限制,写入速度限制,写入减速比限制
-//  v2.0.0CD-r10    2025.08.21  添加20减速比支持,20减速比速度限制在1-50,正常速度限制1-70
-//                              修复AGS地址错误时无法访问问题
-//  v2.0.0CD-r11    2025.08.25  修复地址被篡改错误
-//  v2.0.0CD-r12    2025.08.26  修复38400波特率打印错误
-//  v2.0.0CD-r13    2025.08.27  修复速度范围15-70(20减速比8-35),开机减速使用最小速度,修复20减速比支持,默认减速比10
-//  v2.0.0CD-r14    2025.09.17  默认开启限制临时速度,
-//                              增加下载口点检指令INSP,会打印出所有参数
-//                              修复擦除时默认波特率9600、半通道0、扫描标志问题
-//                              修复擦除后复位下载口输出卡死问题
-//                              修复AGS协议波特率设置支持,修复HX协议波特率设置,支持38400
-//  v2.0.0CD-r15    2025.09.23  默认开启限制临时速度
-//                              写入默认参数后锁定驱动,必须再次复位才可生效
-//  v2.0.0CD-r16    2025.09.24  修复临时速度判断条件错误
-//                              屏蔽未使用的Fix SIG参数
-//  v2.0.0CD-r17    2025.10.13  修复老化时无法切换方向问题,现为就近切换通道老化,通道先递增后递减周而复始
-//                              增加单次开机老化计数,断电不保存
-//  v2.0.0CD-r18    2025.10.13  支援出错重走
-//  v2.0.0CD-r19/20    2025.10.14  debug输出,支援扫描时打印脉冲宽度,脉冲容忍度改为20%
-//  v2.0.0CD-r21    2025.10.14  修复支援错位后重走
-//  v2.0.0CD-r22    2025.10.17  脉冲容忍度改为15%
-//  v2.0.0CD-r23    2025.10.17  脉冲容忍度改为10%
+//  v0.0.1-alpha.1      2025.11.18  初始化电机老化
+//  v1.0.5-rc.1         2025.11.27  完善需求
+//                                  电机老化专用_支持电流减速比速度设置_支持高级写功能_支持AGS
 
 //------------------------------------------------------------------------------------------------------------
 #define ADDR_BOARD_ID 0
@@ -95,16 +52,7 @@
 #define ADDR_MODULE_NUM (ADDR_BOARD_ID + LEN_BOARD_ID)
 #define LEN_MODULE_NUM 1
 
-#define ADDR_VALVE_FIX (ADDR_MODULE_NUM + LEN_MODULE_NUM)
-#define LEN_VALVE_FIX 1
-
-#define ADDR_DIR_FIX (ADDR_VALVE_FIX + LEN_VALVE_FIX)
-#define LEN_DIR_FIX 1
-
-#define ADDR_PORT_CNT (ADDR_DIR_FIX + LEN_DIR_FIX)
-#define LEN_PORT_CNT 1
-
-#define ADDR_INTVL (ADDR_PORT_CNT + LEN_PORT_CNT)
+#define ADDR_INTVL (ADDR_MODULE_NUM + LEN_MODULE_NUM)
 #define LEN_INTVL 1
 
 #define ADDR_SPD (ADDR_INTVL + LEN_INTVL)
@@ -113,29 +61,15 @@
 #define ADDR_SN (ADDR_SPD + LEN_SPD)
 #define LEN_SN 5
 
-#define ADDR_PROTOCAL (ADDR_SN + LEN_SN)
-#define LEN_PROTOCAL 1
-
-#define ADDR_BAUD (ADDR_PROTOCAL + LEN_PROTOCAL)
+#define ADDR_BAUD (ADDR_SN + LEN_SN)
 #define LEN_BAUD 1
 
-#define ADDR_RDP (ADDR_BAUD + LEN_BAUD)
-#define LEN_RDP 1
-
-#define ADDR_SIG (ADDR_RDP + LEN_RDP)
-#define LEN_SIG 32
-
-#define ADDR_SYMBOL (ADDR_SIG + LEN_SIG)
-#define LEN_SYMBOL 8
-
-#define ADDR_DIR_SD (ADDR_SYMBOL + LEN_SYMBOL)
-#define LEN_DIR_SD 2
-
-#define ADDR_RDC_RATE (ADDR_DIR_SD + LEN_DIR_SD)
+#define ADDR_RDC_RATE (ADDR_BAUD + LEN_BAUD)
 #define LEN_RDC_RATE 1
 
-#define ADDR_HALF_SEAL (ADDR_RDC_RATE + LEN_RDC_RATE)
-#define LEN_HALF_SEAL 1
+#define ADDR_CURRENT_SET (ADDR_RDC_RATE + LEN_RDC_RATE)
+#define LEN_CURRENT_SET 1
+
 //------------------------------------------------------------------------------------------------------------
 
 #define NORMAL_BLINK 1500  // 正常运行的闪烁间隔
@@ -156,11 +90,12 @@ typedef struct
     uint8 bdrate;
     bool bRdPulse;
     uint32 OptBlockLast;
-    uint32_t protectTimeOut;
     //    uint32_t totalCnt;        /* 切换次数 */
     uint32_t burnCnt; // 烧机次数
     bool bCountLastTime;
     uint32_t lastTime; // 切换时间
+    uint8_t currentSet; /* 电流设置 */
+    bool resetFlag; /* 复位标志 */
 } _SYS_T;
 PEXT _SYS_T syspara;
 
@@ -171,7 +106,6 @@ PEXT int main(void);
 PEXT void DebugOut(void);
 PEXT void UsrLimit(void);
 PEXT void ErrBlink(void);
-PEXT void errProcRun(void);
 
 #undef PEXT
 #endif

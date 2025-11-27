@@ -303,46 +303,6 @@ void TermSN(char rw)
 */
 void TermProtocal(char rw)
 {
-    int getInt=0;
-    if(rw == READ_ACT)
-    {
-        I2CPageRead_Nbytes(ADDR_PROTOCAL, LEN_PROTOCAL, &syspara.typeProtocal);
-        if(MY_MODBUS == syspara.typeProtocal)
-        {
-            printd("\r\n AGS");
-        }
-        else if(EXT_COMM == syspara.typeProtocal)
-        {
-            printd("\r\n EXTCOM");
-        }
-        else
-        {
-            printd("\r\n read wrong type");
-        }
-    }
-    else
-    {
-        unsigned char ret = FetchInt(5, 0, str.rcvStr, &getInt);
-        if(ret)
-        {
-            printd("\r\n Err code %d", ret);
-            return;
-        }
-        if(getInt==MY_MODBUS || getInt==EXT_COMM)
-        {
-            syspara.typeProtocal = getInt;
-            printd("\r\n set protocal to");
-            if(syspara.typeProtocal==MY_MODBUS)
-                printd("\r\n AGS");
-            else
-                printd("\r\n EXTCOM");
-            I2CPageWrite_Nbytes(ADDR_PROTOCAL, LEN_PROTOCAL, &syspara.typeProtocal);
-        }
-        else
-        {
-            printd("\r\n wrong type  0:AGS  1:EXT");
-        }
-    }
 }
 
 
@@ -441,10 +401,9 @@ void TermReset(char rw)
         Valve.bNewInit = 0xff;
         Valve.passByOne = 0;
         Valve.bReInit = 1;
-        I2CPageRead_Nbytes(ADDR_PORT_CNT, LEN_PORT_CNT, &valveFix.fix.portCnt);
-        (valveFix.fix.portCnt&&valveFix.fix.portCnt>32)?(valveFix.fix.portCnt=10):(valveFix.fix.portCnt);
-        I2CPageRead_Nbytes(ADDR_VALVE_FIX, LEN_VALVE_FIX, &Valve.fixOrg);
-        I2CPageRead_Nbytes(ADDR_DIR_FIX, LEN_DIR_FIX, &valveFix.fix.dirGap);
+        // I2CPageRead_Nbytes(ADDR_PORT_CNT, LEN_PORT_CNT, &valveFix.fix.portCnt);
+        // (valveFix.fix.portCnt&&valveFix.fix.portCnt>32)?(valveFix.fix.portCnt=10):(valveFix.fix.portCnt);
+        // I2CPageRead_Nbytes(ADDR_VALVE_FIX, LEN_VALVE_FIX, &Valve.fixOrg);
         printd("\r\n ¸´Î»");
     }
 }
@@ -483,7 +442,7 @@ void TermRDCR(char rw)
         }
         else
         {
-            rdc.rate = RDCR_10;
+            rdc.rate = RDCR_1;
             printd("\r\n %d Rate out of range. Use default Rate %d", getInt, rdc.rate);
         }
         I2CPageWrite_Nbytes(ADDR_RDC_RATE, LEN_RDC_RATE, &rdc.rate);

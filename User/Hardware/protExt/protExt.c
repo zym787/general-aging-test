@@ -1,3 +1,5 @@
+#if 0
+
 #define _PROTEXT_GLOBALS_
 #include "common.h"
 
@@ -318,10 +320,6 @@ void NormalAction(void)
         Itemp |= protext.usartBuf[5];
         Itemp <<= 8;
         Itemp |= protext.usartBuf[6];
-        if(Itemp!=0 && Itemp<=valveFix.fix.portCnt)
-    	    Valve.portDes = Itemp;
-        else
-    	    Valve.bErrRetn = 0x01;
     }
 }
 
@@ -350,10 +348,6 @@ void CWAction(void)
         Itemp <<= 8;
         Itemp |= protext.usartBuf[6];
 
-        if(Itemp<=valveFix.fix.portCnt)
-    	    Valve.portDes = Itemp;
-        else
-    	    Valve.bErrRetn = 0x01;
     }
 }
 
@@ -382,10 +376,6 @@ void CCWAction(void)
         Itemp <<= 8;
         Itemp |= protext.usartBuf[6];
 
-        if(Itemp<=valveFix.fix.portCnt)
-    	    Valve.portDes = Itemp;
-        else
-    	    Valve.bErrRetn = 0x01;
     }
 }
 
@@ -399,10 +389,9 @@ void RstAction(void)
     Valve.bNewInit = 0xff;
     Valve.passByOne = 0;
     Valve.bReInit = 1;
-    I2CPageRead_Nbytes(ADDR_PORT_CNT, LEN_PORT_CNT, &valveFix.fix.portCnt);
-    (valveFix.fix.portCnt&&valveFix.fix.portCnt>32)?(valveFix.fix.portCnt=10):(valveFix.fix.portCnt);
-    I2CPageRead_Nbytes(ADDR_VALVE_FIX, LEN_VALVE_FIX, &Valve.fixOrg);
-    I2CPageRead_Nbytes(ADDR_DIR_FIX, LEN_DIR_FIX, &valveFix.fix.dirGap);
+    // I2CPageRead_Nbytes(ADDR_PORT_CNT, LEN_PORT_CNT, &valveFix.fix.portCnt);
+    // (valveFix.fix.portCnt&&valveFix.fix.portCnt>32)?(valveFix.fix.portCnt=10):(valveFix.fix.portCnt);
+    // I2CPageRead_Nbytes(ADDR_VALVE_FIX, LEN_VALVE_FIX, &Valve.fixOrg);
 }
 
 
@@ -493,6 +482,4 @@ void ProtocalSet(void)
 	}
 }
 
-
-
-
+#endif

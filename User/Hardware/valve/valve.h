@@ -10,71 +10,8 @@
 //#define SPD_VALVE             28                     // 转阀速度
 #define SPD_VALVE           100                     // 转阀速度
 
-#define AXSV                0
 
-#define I_26A               0x00
-#define I_22A               0x01
-#define I_18A               0x02
-#define I_16A               0x03
-#define I_05A               0x04
 
-#ifdef A12_909
-#define LED_WORK            PCout(15)
-#define VALVE_OPT           PAin(15)
-#define VALVE_ENA		    PAout(4)
-#define VALVE_RST		    PAout(5)
-#define VALVE_DIR		    PAout(6)
-#define VALVE_CLK		    PAout(7)
-
-#define M_ISET_1           PBout(0)
-#define M_ISET_2           PBout(12)
-#define M_ISET_3           PAout(11)
-#endif
-#ifdef A12_906
-#define LED_WORK            PCout(14)
-#define VALVE_OPT           PCin(15)
-#define VALVE_ENA		    PAout(6)
-#define VALVE_RST		    PAout(7)
-#define VALVE_DIR		    PAout(4)
-#define VALVE_CLK		    PAout(5)
-
-#define M_ISET_1           PBout(12)
-#define M_ISET_2           PBout(0)
-#define M_ISET_3           PAout(11)
-#endif
-#define ISET(val)   \
-    M_ISET_1=(val>>0&0x01);\
-    M_ISET_2=(val>>1&0x01);\
-    M_ISET_3=(val>>2&0x01);
-
-#ifdef A12_909
-#define SCALE               64                      //当前细分数为64
-#endif
-#ifdef A12_906
-#define SCALE               16                      //当前细分数为64
-#endif
-#define P_ROUND                 200                     //每圈大步数为200
-
-#ifdef A12_909
-#define STEPS_1_DEGREE_RD01      (35.6)                 //每度需走的步数为12800/360=35.555~
-#define STEPS_01_DEGREE_RD01     (3.6)                  //每0.1度需走的步数为12800/3600=3.555~
-#define STEPS_1_DEGREE_RD04      (142.2)                 //每度需走的步数为12800/360=35.555~
-#define STEPS_01_DEGREE_RD04     (14.2)                  //每0.1度需走的步数为12800/3600=3.555~
-#define STEPS_1_DEGREE_RD10      (355.6)                 //每度需走的步数为12800/360=35.555~
-#define STEPS_01_DEGREE_RD10     (35.6)                  //每0.1度需走的步数为12800/3600=3.555~
-#define STEPS_1_DEGREE_RD16      (568.9)                 //每度需走的步数为12800/360=35.555~
-#define STEPS_01_DEGREE_RD16     (56.9)                  //每0.1度需走的步数为12800/3600=3.555~
-#endif
-#ifdef A12_906
-#define STEPS_1_DEGREE_RD01      (8.9)                 //每度需走的步数为12800/360=35.555~
-#define STEPS_01_DEGREE_RD01     (0.9)                  //每0.1度需走的步数为12800/3600=3.555~
-#define STEPS_1_DEGREE_RD04      (35.6)                 //每度需走的步数为12800/360=35.555~
-#define STEPS_01_DEGREE_RD04     (3.6)                  //每0.1度需走的步数为12800/3600=3.555~
-#define STEPS_1_DEGREE_RD10      (88.9)                 //每度需走的步数为12800/360=35.555~
-#define STEPS_01_DEGREE_RD10     (8.9)                  //每0.1度需走的步数为12800/3600=3.555~
-#define STEPS_1_DEGREE_RD16      (142.2)                 //每度需走的步数为12800/360=35.555~
-#define STEPS_01_DEGREE_RD16     (14.2)                  //每0.1度需走的步数为12800/3600=3.555~
-#endif
 
 
 enum
@@ -92,6 +29,8 @@ enum
     TIME_OUT_ERR,   // 超时错误
 };
 
+///从电机尾部看，0为顺时针，1为逆时针
+///从电机顶部看，0为逆时针，1为顺时针
 enum
 {
     VALVE_DIR_CW = 0x00,
@@ -195,34 +134,6 @@ typedef struct
 }_RETRY_T;
 PEXT _RETRY_T try;
 
-#define FIX_VAL_LENGHT      14
-typedef union
-{
-    unsigned char array[FIX_VAL_LENGHT];
-    struct
-    {
-        unsigned char port1Val;
-        unsigned char port2Val;
-        unsigned char port3Val;
-        unsigned char port4Val;
-
-        unsigned char port5Val;
-        unsigned char port6Val;
-        unsigned char port7Val;
-        unsigned char port8Val;
-
-        unsigned char port9Val;
-        unsigned char port10Val;
-        unsigned char port11Val;
-        unsigned char port12Val;
-
-        unsigned char dirGap;          //
-        unsigned char portCnt;          //
-    }fix;
-}_12VALVE_FIX;
-PEXT _12VALVE_FIX valveFix;
-
-PEXT void ConfigValve(void);
 PEXT void InitValve(void);
 PEXT void ValveProcess(void);
 PEXT void ProcessValve(void);
